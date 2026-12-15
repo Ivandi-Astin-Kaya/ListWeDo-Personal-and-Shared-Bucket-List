@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ListWeDo — Shared &amp; Personal Bucket List</title>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/clay-components.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+<header class="bar pastel-card">
+  <div class="brand">
+    <h1>ListWeDo</h1>
+    <small data-i18n="tagline"></small>
+  </div>
+  <div class="tools">
+    <span id="bell" hidden></span>
+    <div id="lang" class="lang-switch" role="group" aria-label="Language">
+      <button id="lang-id" class="lang-opt" type="button" data-lang-opt="id">ID</button>
+      <button id="lang-en" class="lang-opt" type="button" data-lang-opt="en">EN</button>
+    </div>
+    <button id="theme" class="btn sm theme-toggle" type="button"></button>
+    <button id="out" class="btn sm rose" type="button" data-i18n="logout" hidden></button>
+  </div>
+</header>
+<div id="toast-box" class="toast-box" aria-live="polite"></div>
+<main>
+  <section id="boot-loading" class="loading-state" role="status" aria-label="Loading" hidden></section>
+  <section id="auth" class="pastel-card card auth-card">
+    <div id="auth-login">
+      <h2 class="auth-title" data-i18n="signin_title"></h2>
+      <input id="u" autocomplete="username" data-ph="username_ph">
+      <input id="p" type="password" autocomplete="current-password" data-ph="password_ph">
+      <div class="auth-stack">
+        <button id="login" class="btn" type="button" data-i18n="login"></button>
+        <button id="go-reg" class="btn alt" type="button" data-i18n="register"></button>
+      </div>
+      <p id="msg" class="msg" aria-live="polite"></p>
+    </div>
+    <div id="auth-reg" hidden>
+      <h2 class="auth-title" data-i18n="create_account"></h2>
+      <input id="ru" autocomplete="username" data-ph="username_ph">
+      <input id="rp" type="password" autocomplete="new-password" data-ph="password_ph">
+      <input id="rp2" type="password" autocomplete="new-password" data-ph="confirm_password_ph">
+      <div class="auth-stack">
+        <button id="reg" class="btn" type="button" data-i18n="create_account"></button>
+        <button id="go-login" class="btn alt" type="button" data-i18n="back_to_login"></button>
+      </div>
+      <p id="rmsg" class="msg" aria-live="polite"></p>
+    </div>
+  </section>
+  <nav id="mode" class="tabs" hidden></nav>
+  <section id="app" hidden>
+    <form id="add" class="pastel-card card add-form">
+      <input id="tt" required maxlength="200" data-ph="title_ph">
+      <div class="form-row">
+        <select id="cg"></select>
+        <input id="yr" type="number" min="2000" max="2100" required data-ph="year_ph">
+      </div>
+      <textarea id="st" rows="3" data-ph="steps_ph"></textarea>
+      <button class="btn" data-i18n="add"></button>
+      <p id="amsg" class="msg" aria-live="polite"></p>
+    </form>
+    <nav id="years" class="tabs"></nav>
+    <nav id="status-tabs" class="tabs"></nav>
+    <nav id="cats" class="tabs"></nav>
+    <div id="list" class="grid"></div>
+  </section>
+  <section id="coop" hidden></section>
+</main>
+<dialog id="dlg" class="pastel-card card">
+  <form id="cf">
+    <h3 data-i18n="done_title"></h3>
+    <p id="dlg-title" class="dlg-goal-title"></p>
+    <label class="muted field-label" data-i18n="learned"></label>
+    <textarea id="wyl" rows="4" data-ph="learn_ph"></textarea>
+    <label class="muted field-label" data-i18n="photo"></label>
+    <input id="ph" type="file" accept="image/jpeg,image/png,image/webp">
+    <img id="ph-prev" class="dlg-preview" alt="" hidden>
+    <button id="ph-clear" class="btn sm rose ph-clear" type="button" data-i18n="remove_photo" hidden></button>
+    <div class="auth-actions">
+      <button class="btn" data-i18n="save"></button>
+      <button id="cx" class="btn alt" type="button" data-i18n="cancel"></button>
+    </div>
+    <p id="cmsg" class="msg" aria-live="polite"></p>
+  </form>
+</dialog>
+<dialog id="view-dlg" class="pastel-card card view-dlg">
+  <h3 id="view-title"></h3>
+  <span id="view-cat" class="badge"></span>
+  <div class="learned-box">
+    <strong data-i18n="learned"></strong>
+    <p id="view-note"></p>
+  </div>
+  <img id="view-photo" class="view-photo" alt="" hidden>
+  <div class="auth-actions">
+    <button id="view-edit" class="btn" type="button" data-i18n="edit_memory"></button>
+    <button id="view-close" class="btn alt" type="button" data-i18n="close"></button>
+  </div>
+</dialog>
+<dialog id="del-dlg" class="pastel-card card">
+  <h3 data-i18n="confirm_delete"></h3>
+  <p id="del-title" class="dlg-goal-title"></p>
+  <div class="auth-actions">
+    <button id="del-yes" class="btn rose" type="button" data-i18n="delete"></button>
+    <button id="del-no" class="btn alt" type="button" data-i18n="cancel"></button>
+  </div>
+</dialog>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/bell_notifications.js"></script>
+<script src="assets/js/coop_board.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

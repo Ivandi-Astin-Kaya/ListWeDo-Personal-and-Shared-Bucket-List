@@ -1,0 +1,50 @@
+:root,[data-theme=light]{
+  --bg:#f6f1fb;
+  --bg-accent-1:#e9dcff;
+  --bg-accent-2:#d9f5eb;
+  --surface:#fcfaff;
+  --surface-2:#f1ebf9;
+  --clay-hi:rgba(255,255,255,.92);
+  --clay-sh:rgba(82,63,130,.18);
+  --clay-in:rgba(130,108,184,.16);
+  --ink:#1e1833;
+  --muted:#5a5178;
+
+  --peach:#ffc9b9;--peach-h:#ffb49e;--peach-ink:#5b1d0c;
+  --mint:#b3f0d8;--mint-h:#93e6c6;--mint-ink:#0b4631;
+  --sky:#b7e1ff;--sky-h:#94d2ff;--sky-ink:#0b395b;
+  --butter:#ffe79b;--butter-h:#ffdc70;--butter-ink:#4e3700;
+  --lav:#ddd0ff;--lav-h:#c8b5ff;--lav-ink:#2f1b63;
+  --rose:#ffc7de;--rose-h:#ffa8cc;--rose-ink:#5e1233;
+}
+[data-theme=dark]{
+  --bg:#151122;
+  --bg-accent-1:#261d42;
+  --bg-accent-2:#162e2c;
+  --surface:#241e38;
+  --surface-2:#1b162b;
+  --clay-hi:rgba(255,255,255,.07);
+  --clay-sh:rgba(0,0,0,.52);
+  --clay-in:rgba(0,0,0,.35);
+  --ink:#f5f2fc;
+  --muted:#b7aed1;
+
+  --peach:#f7a690;--peach-h:#ffbaa7;--peach-ink:#2b0b04;
+  --mint:#7fd9b8;--mint-h:#9ce6ca;--mint-ink:#052418;
+  --sky:#85c9ff;--sky-h:#a3d7ff;--sky-ink:#051e33;
+  --butter:#ffd466;--butter-h:#ffe08c;--butter-ink:#2b1d00;
+  --lav:#c4b0ff;--lav-h:#d5c6ff;--lav-ink:#1a0c3d;
+  --rose:#ff9ec6;--rose-h:#ffb8d5;--rose-ink:#300619;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(920px 440px at 6% -8%,var(--bg-accent-1),transparent 60%),
+    radial-gradient(840px 400px at 96% 0%,var(--bg-accent-2),transparent 58%),
+    var(--bg);
+  color:var(--ink);
+  font:15.5px/1.55 "Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  transition:background .2s,color .2s;
+}
