@@ -24,17 +24,18 @@ function coopLoad(showBusy){
     return api('coop_boards.php?id=' + C.id).then(function (r) { C.data = r.ok ? r.data : null; });
   }).then(function () { coopSetBusy(box, false); renderCoopWorkspace(box, C); }).catch(function () { coopSetBusy(box, false); });
 }
-function coopAct(file, body, okFn){
-  coopSetBusy($('coop'), true);
-  return api(file, {method: 'POST', headers: J, body: JSON.stringify(body)}).then(function (r) {
+function coopAct(file, body, okFn, btn){
+  if (!btn) coopSetBusy($('coop'), true);
+  var action = api(file, {method: 'POST', headers: J, body: JSON.stringify(body)}).then(function (r) {
     C.msgKey = r.ok ? '' : ('err_' + ((r.data && r.data.error) || 'generic'));
     if (r.ok && okFn) okFn(r);
     return coopLoad(true);
   }).catch(function () { coopSetBusy($('coop'), false); });
+  return btn ? withBusy(btn, action) : action;
 }
-function act(st, it, body){
+function act(st, it, body, okFn){
   body.board_id = st.id; body.item_id = it.id; body.expected_updated_at = it.updated_at;
-  return coopAct('coop_board_actions.php', body);
+  return coopAct('coop_board_actions.php', body, okFn);
 }
 function renderCoopWorkspace(box, st){
   box.textContent = '';
@@ -48,10 +49,10 @@ function renderCoopWorkspace(box, st){
   st.invites.slice(0, 8).forEach(function (i) {
     var mine = i.sender && i.sender.username === ME, row = h('div', 'row');
     var peer = mine ? (i.receiver ? i.receiver.username : '') : (i.sender ? i.sender.username : '');
-    row.appendChild(h('span', null, peer + ' · ' + (i.boards ? i.boards.name : '') + ' · ' + t('st_' + i.status)));
+    row.appendChild(h('span', null, peer + ' / ' + (i.boards ? i.boards.name : '') + ' / ' + t('st_' + i.status)));
     if (i.status === 'pending') (mine ? [['cancel', 'cancel_inv']] : [['accept', 'accept'], ['reject', 'reject']]).forEach(function (a) {
       var b = h('button', 'btn sm' + (a[0] === 'accept' ? '' : ' alt'), t(a[1])); b.type = 'button';
-      b.onclick = function () { coopAct('coop_invites.php', {action: a[0], invite_id: i.id}); };
+      b.onclick = function () { coopAct('coop_invites.php', {action: a[0], invite_id: i.id}, null, b); };
       row.appendChild(b);
     });
     P.appendChild(row);
@@ -61,12 +62,12 @@ function renderCoopWorkspace(box, st){
   var F = h('form', 'pastel-card card'), ni = h('input');
   ni.placeholder = t('board_name_ph'); ni.required = true; ni.maxLength = 80;
   F.appendChild(ni); F.appendChild(h('button', 'btn', t('create_board')));
-  F.onsubmit = function (e) { e.preventDefault(); coopAct('coop_boards.php', {action: 'create_board', name: ni.value}, function (r) { C.id = r.data.id; }); };
+  F.onsubmit = function (e) { e.preventDefault(); coopAct('coop_boards.php', {action: 'create_board', name: ni.value}, function (r) { C.id = r.data.id; }, F.querySelector('button')); };
   box.appendChild(F);
   if (!st.boards.length) { box.appendChild(h('p', 'muted', t('no_boards'))); return; }
   var names = {}; st.boards.forEach(function (b) { names[b.id] = b.name; });
   var nav = h('nav', 'tabs');
-  tabs(nav, st.boards.map(function (b) { return b.id; }), st.id, function (v) { st.id = v; coopLoad(true); }, function (v) { return names[v]; });
+  tabs(nav, st.boards.map(function (b) { return b.id; }), st.id, function (v) { st.id = v; return coopLoad(); }, function (v) { return names[v]; });
   box.appendChild(nav);
   var D = st.data; if (!D) return;
   // Anggota + cari username
@@ -78,7 +79,7 @@ function renderCoopWorkspace(box, st){
     var delB = h('button', 'btn sm rose', t('delete_board')); delB.type = 'button';
     delB.onclick = function () {
       openDeleteModal(D.board.name, function () {
-        coopAct('coop_boards.php', {action: 'delete_board', board_id: st.id}, function () {
+        return coopAct('coop_boards.php', {action: 'delete_board', board_id: st.id}, function () {
           C.id = null;
           notify('ok_board_deleted', 'ok');
         });
@@ -90,23 +91,23 @@ function renderCoopWorkspace(box, st){
   var sr = h('div', 'row'), si = h('input'), sb = h('button', 'btn sm', t('search'));
   si.placeholder = t('search_ph'); si.maxLength = 20; si.value = st.q || ''; sb.type = 'button';
   sb.onclick = function () {
-    sb.disabled = true; sb.classList.add('is-busy'); sb.setAttribute('aria-busy', 'true');
-    api('coop_invites.php?q=' + encodeURIComponent(si.value)).then(function (r) { st.found = (r.data && r.data.users) || []; st.q = si.value; renderCoopWorkspace(box, st); })
-      .finally(function () { sb.disabled = false; sb.classList.remove('is-busy'); sb.removeAttribute('aria-busy'); });
+    withBusy(sb, api('coop_invites.php?q=' + encodeURIComponent(si.value)).then(function (r) { st.found = (r.data && r.data.users) || []; st.q = si.value; renderCoopWorkspace(box, st); }));
   };
   sr.appendChild(si); sr.appendChild(sb);
   st.found.forEach(function (f) {
     var b = h('button', 'chip', t('invite') + ' ' + f.username); b.type = 'button';
-    b.onclick = function () { st.found = []; st.q = ''; coopAct('coop_invites.php', {action: 'send', username: f.username, board_id: st.id}); };
+    b.onclick = function () { st.found = []; st.q = ''; coopAct('coop_invites.php', {action: 'send', username: f.username, board_id: st.id}, null, b); };
     sr.appendChild(b);
   });
   M.appendChild(sr); box.appendChild(M);
   // Tambah target
-  var A = h('form', 'pastel-card card'), ai = h('input'), ac = h('select'), at = h('textarea');
+  var A = h('form', 'pastel-card card'), ai = h('input'), ac = h('select'), ms = h('select'), ss = h('select'), at = h('textarea');
   ai.placeholder = t('add_item_ph'); ai.required = true; ai.maxLength = 200; at.rows = 2; at.placeholder = t('steps_ph');
   CATS.forEach(function (c) { var o = h('option', null, t('cat_' + c)); o.value = c; ac.appendChild(o); });
-  A.appendChild(ai); A.appendChild(ac); A.appendChild(at); A.appendChild(h('button', 'btn', t('add')));
-  A.onsubmit = function (e) { e.preventDefault(); coopAct('coop_board_actions.php', {action: 'add_item', board_id: st.id, title: ai.value, category: ac.value, target_year: new Date().getFullYear(), steps: at.value.split('\n')}); };
+  [['small','size_small'],['medium','size_medium'],['large','size_large'],['epic','size_epic']].forEach(function (x) { var o = h('option', null, t(x[1])); o.value = x[0]; ms.appendChild(o); });
+  [['small','size_small'],['medium','size_medium'],['large','size_large']].forEach(function (x) { var o = h('option', null, t(x[1])); o.value = x[0]; ss.appendChild(o); });
+  A.appendChild(ai); A.appendChild(ac); A.appendChild(h('label', 'field-label', t('quest_size'))); A.appendChild(ms); A.appendChild(h('label', 'field-label', t('side_size'))); A.appendChild(ss); A.appendChild(at); A.appendChild(h('button', 'btn', t('add')));
+  A.onsubmit = function (e) { e.preventDefault(); coopAct('coop_board_actions.php', {action: 'add_item', board_id: st.id, title: ai.value, category: ac.value, target_year: new Date().getFullYear(), main_xp_size: ms.value, side_xp_size: ss.value, steps: at.value.split('\n')}, null, A.querySelector('button')); };
   box.appendChild(A);
   // Target
   var G = h('div', 'grid');
@@ -122,18 +123,26 @@ function renderCoopWorkspace(box, st){
 
     var steps = (it.board_steps || []).slice().sort(function (a, b) { return a.position - b.position; });
     if (steps.length) {
+      var completedSteps = steps.filter(function (s) { return !!s.done; }).length;
+      var progress = h('div', 'quest-progress');
+      progress.appendChild(h('span', null, completedSteps + '/' + steps.length + ' ' + t('side_quest_short')));
+      var progressTrack = h('div', 'xp-track'), progressFill = h('span'); progressFill.style.width = (100 * completedSteps / steps.length) + '%';
+      progressTrack.appendChild(progressFill); progress.appendChild(progressTrack); c.appendChild(progress);
       var ul = h('ul', 'steps');
       steps.forEach(function (s) {
         var li = h('li'), lb = h('label', null, s.title), sc = document.createElement('input');
-        sc.type = 'checkbox'; sc.checked = !!s.done;
+        sc.type = 'checkbox'; sc.checked = !!s.done; sc.disabled = !!it.done;
         sc.onchange = function () {
           var prev = !!s.done;
           s.done = sc.checked;
-          act(st, it, {action: 'update_micro_step', step_id: s.id, done: sc.checked}).then(function () {
+          act(st, it, {action: 'update_micro_step', step_id: s.id, done: sc.checked}, function (r) { if (sc.checked) showXpFeedback(r.data.xp, levelUpInfo(r.data.xp)); }).then(function () {
             if (C.msgKey) { s.done = prev; sc.checked = prev; }
           });
         };
-        lb.insertBefore(sc, lb.firstChild); li.appendChild(lb); ul.appendChild(li);
+        lb.insertBefore(sc, lb.firstChild); li.appendChild(lb);
+        var marker = focusMarker(s.id, 'board');
+        if (marker) li.appendChild(marker);
+        li.appendChild(focusControl(s.id, 'board', !!s.done || !!it.done)); ul.appendChild(li);
       });
       c.appendChild(ul);
     }
@@ -156,6 +165,7 @@ function renderCoopWorkspace(box, st){
             if (r.ok) {
               $('dlg').close();
               notify(actionName === 'toggle_complete' ? 'ok_completed' : 'ok_saved', 'ok');
+              if (actionName === 'toggle_complete' || (r.data.xp && r.data.xp.achievements && r.data.xp.achievements.length)) showXpFeedback(r.data.xp, levelUpInfo(r.data.xp));
               return coopLoad(true);
             } else {
               coopSetBusy($('coop'), false);
@@ -187,18 +197,18 @@ function renderCoopWorkspace(box, st){
       var eb = h('button', 'btn sm', t('edit_memory')); eb.type = 'button';
       eb.onclick = function () { openCoopComplete('save_what_you_learn'); };
       var db = h('button', 'btn sm rose', t('delete')); db.type = 'button';
-      db.onclick = function () { openDeleteModal(it.title, function () { act(st, it, {action: 'delete_item'}).then(function () { notify('ok_deleted', 'ok'); }); }); };
+      db.onclick = function () { openDeleteModal(it.title, function () { return act(st, it, {action: 'delete_item'}).then(function () { notify('ok_deleted', 'ok'); }); }); };
       acts.appendChild(vb); acts.appendChild(eb); acts.appendChild(db);
       c.appendChild(acts);
     } else {
       var acts2 = h('div', 'card-actions');
       var b = h('button', 'btn sm', t('complete')); b.type = 'button';
+      b.classList.toggle('ready', !hasIncompleteSteps(it.board_steps));
       b.onclick = function () {
-        if (hasIncompleteSteps(it.board_steps)) { notify('err_steps_incomplete', 'err'); return; }
         openCoopComplete('toggle_complete');
       };
       var db2 = h('button', 'btn sm rose', t('delete')); db2.type = 'button';
-      db2.onclick = function () { openDeleteModal(it.title, function () { act(st, it, {action: 'delete_item'}).then(function () { notify('ok_deleted', 'ok'); }); }); };
+      db2.onclick = function () { openDeleteModal(it.title, function () { return act(st, it, {action: 'delete_item'}).then(function () { notify('ok_deleted', 'ok'); }); }); };
       acts2.appendChild(b); acts2.appendChild(db2);
       c.appendChild(acts2);
     }
@@ -209,7 +219,19 @@ function renderCoopWorkspace(box, st){
   var L = h('section', 'pastel-card card'); L.appendChild(h('h3', null, t('log_title')));
   var ul2 = h('ul', 'log');
   D.logs.forEach(function (l) { ul2.appendChild(h('li', null, new Date(l.created_at).toLocaleString(LANG === 'id' ? 'id-ID' : 'en-US') + ' · ' + logText(l))); });
+  Array.prototype.forEach.call(ul2.children, function (li, index) {
+    var log = D.logs[index];
+    if (!log || (log.action !== 'item_done' && log.action !== 'step_completed')) return;
+    var cheers = (D.cheers || []).filter(function (c) { return c.activity_id === log.id; });
+    var mine = cheers.some(function (c) { return !!c.mine; });
+    var react = h('button', 'cheer-toggle' + (mine ? ' on' : ''), t('cheer') + ' ' + cheers.length);
+    react.type = 'button'; react.setAttribute('aria-pressed', mine ? 'true' : 'false');
+    react.title = cheers.map(function (c) { return c.users && c.users.username; }).filter(Boolean).join(', ');
+    react.onclick = function () { withBusy(react, api('cheers.php', {method:'POST', headers:J, body:JSON.stringify({board_id:st.id,activity_id:log.id})}).then(function (r) { if (r.ok) return coopLoad(true); })); };
+    li.appendChild(react);
+  });
   L.appendChild(ul2); box.appendChild(L);
+  updateFocusSummary();
 }
 function coopStart(){
   if (C.timer) return;

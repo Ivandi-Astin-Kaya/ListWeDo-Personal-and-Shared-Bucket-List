@@ -41,8 +41,9 @@ function validItem(array $i){
     $t = trim(isset($i['title']) ? $i['title'] : '');
     $c = isset($i['category']) ? $i['category'] : '';
     $y = (int)(isset($i['target_year']) ? $i['target_year'] : date('Y'));
-    if ($t === '' || strlen($t) > 200 || !in_array($c, categories(), true) || $y < 2000 || $y > 2100) jsonResponse(422, ['error' => 'invalid']);
-    return [$t, $c, $y];
+    $size = isset($i['main_xp_size']) ? $i['main_xp_size'] : 'medium';
+    if ($t === '' || strlen($t) > 200 || !in_array($c, categories(), true) || $y < 2000 || $y > 2100 || !in_array($size, ['small','medium','large','epic'], true)) jsonResponse(422, ['error' => 'invalid']);
+    return [$t, $c, $y, $size];
 }
 function cleanSteps(array $i){
     $s = isset($i['steps']) && is_array($i['steps']) ? $i['steps'] : [];

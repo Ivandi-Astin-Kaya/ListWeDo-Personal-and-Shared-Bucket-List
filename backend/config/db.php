@@ -24,6 +24,17 @@ function supabaseQuery($table, array $params = [], $method = 'GET', array $body 
     $s = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     return ['status' => $s, 'data' => json_decode($r, true)];
 }
+function supabaseRpc($name, array $body){
+    $ch = curl_init(rtrim(env('SUPABASE_URL'), '/') . '/rest/v1/rpc/' . rawurlencode($name));
+    $k = env('SUPABASE_SERVICE_KEY');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
+        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4, CURLOPT_POSTFIELDS => json_encode($body),
+        CURLOPT_HTTPHEADER => ['apikey: ' . $k, 'Authorization: Bearer ' . $k, 'Content-Type: application/json']]);
+    $r = curl_exec($ch);
+    $s = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return ['status' => $s, 'data' => json_decode($r, true)];
+}
 function supabaseUpload($path, $file, $mime){
     $b = env('SUPABASE_BUCKET_PHOTOS'); $k = env('SUPABASE_SERVICE_KEY'); $base = rtrim(env('SUPABASE_URL'), '/');
     $ch = curl_init($base . '/storage/v1/object/' . $b . '/' . $path);

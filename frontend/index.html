@@ -51,13 +51,40 @@
     </div>
   </section>
   <nav id="mode" class="tabs" hidden></nav>
+  <section id="rpg-profile" class="pastel-card card rpg-profile" hidden aria-label="Profile progress">
+    <div><span id="rpg-name" class="muted"></span><strong id="rpg-rank"></strong><small id="rpg-quest-streak" class="muted"></small><small id="rpg-login-streak" class="muted"></small></div>
+    <div class="xp-track" role="progressbar"><span id="rpg-bar"></span></div>
+    <small id="rpg-xp" class="muted"></small>
+  </section>
+  <section id="focus-panel" class="pastel-card card focus-panel" hidden>
+    <h2 data-i18n="focus_title"></h2>
+    <p id="focus-count" class="muted"></p>
+    <p id="focus-suggestions" class="muted" hidden></p>
+    <div id="focus-list" class="focus-list"></div>
+    <div id="focus-suggestions-list" class="focus-list"></div>
+  </section>
+  <section id="profile-detail" class="pastel-card card profile-detail" hidden>
+    <h2 data-i18n="profile_title"></h2>
+    <label class="field-label" for="timezone" data-i18n="timezone_label"></label>
+    <select id="timezone"></select>
+    <p id="timezone-msg" class="muted" aria-live="polite"></p>
+    <div id="achievement-list" class="achievement-list"></div>
+  </section>
   <section id="app" hidden>
     <form id="add" class="pastel-card card add-form">
+      <label class="field-label" for="tt" data-i18n="main_quest"></label>
       <input id="tt" required maxlength="200" data-ph="title_ph">
       <div class="form-row">
         <select id="cg"></select>
         <input id="yr" type="number" min="2000" max="2100" required data-ph="year_ph">
       </div>
+      <label class="field-label" for="main-size" data-i18n="quest_size"></label>
+      <select id="main-size"></select>
+      <label class="field-label" for="side-size" data-i18n="side_size"></label>
+      <select id="side-size"></select>
+      <small class="muted form-note" data-i18n="xp_scale_note"></small>
+      <small class="muted form-note" data-i18n="fast_xp_note"></small>
+      <label class="field-label" for="st" data-i18n="side_quests"></label>
       <textarea id="st" rows="3" data-ph="steps_ph"></textarea>
       <button class="btn" data-i18n="add"></button>
       <p id="amsg" class="msg" aria-live="polite"></p>
@@ -73,6 +100,7 @@
   <form id="cf">
     <h3 data-i18n="done_title"></h3>
     <p id="dlg-title" class="dlg-goal-title"></p>
+    <p id="dlg-side-note" class="muted" hidden data-i18n="unfinished_side_note"></p>
     <label class="muted field-label" data-i18n="learned"></label>
     <textarea id="wyl" rows="4" data-ph="learn_ph"></textarea>
     <label class="muted field-label" data-i18n="photo"></label>
@@ -85,6 +113,12 @@
     </div>
     <p id="cmsg" class="msg" aria-live="polite"></p>
   </form>
+</dialog>
+<dialog id="level-dlg" class="pastel-card card level-dlg">
+  <p class="muted" data-i18n="level_up_label"></p>
+  <h2 id="level-title"></h2>
+  <p id="level-rank"></p>
+  <button id="level-close" class="btn" type="button" data-i18n="continue"></button>
 </dialog>
 <dialog id="view-dlg" class="pastel-card card view-dlg">
   <h3 id="view-title"></h3>

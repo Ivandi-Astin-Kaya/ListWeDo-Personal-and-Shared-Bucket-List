@@ -16,9 +16,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $b = supabaseQuery('boards', ['id' => 'eq.' . $id, 'select' => 'id,name,owner_id']);
     $m = supabaseQuery('board_members', ['board_id' => 'eq.' . $id, 'select' => 'user_id,users(username)']);
     $it = supabaseQuery('board_items', ['board_id' => 'eq.' . $id, 'select' => '*,board_steps(*)', 'order' => 'created_at.asc', 'board_steps.order' => 'position.asc']);
-    $lg = supabaseQuery('coop_activity_logs', ['board_id' => 'eq.' . $id, 'select' => 'action,detail,created_at,users(username)', 'order' => 'created_at.desc', 'limit' => 30]);
+    $lg = supabaseQuery('coop_activity_logs', ['board_id' => 'eq.' . $id, 'select' => 'id,user_id,action,detail,created_at,users(username)', 'order' => 'created_at.desc', 'limit' => 30]);
+    $ch = supabaseQuery('cheers', ['board_id' => 'eq.' . $id, 'select' => 'activity_id,user_id,users(username)', 'order' => 'created_at.asc']);
+    $cheers = isset($ch['data']) ? (array)$ch['data'] : [];
+    foreach ($cheers as &$cheer) $cheer['mine'] = isset($cheer['user_id']) && $cheer['user_id'] === $uid;
+    unset($cheer);
     if (empty($b['data'][0])) jsonResponse(404, ['error' => 'not_found']);
-    jsonResponse(200, ['board' => $b['data'][0], 'members' => $m['data'], 'items' => $it['data'], 'logs' => $lg['data']]);
+    jsonResponse(200, ['board' => $b['data'][0], 'members' => $m['data'], 'items' => $it['data'], 'logs' => $lg['data'], 'cheers' => $cheers]);
 }
 requireMethod('POST');
 $i = input(); $a = isset($i['action']) ? $i['action'] : '';

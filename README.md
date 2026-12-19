@@ -2,17 +2,23 @@
 
 *Every List Has a Story to Live.*
 
-Aplikasi web bucket list personal dengan tampilan pastel claymorphism, light/dark mode, dan dwibahasa (Indonesia/English), responsif untuk HP, tablet, dan laptop.
+Aplikasi bucket list personal dan bersama dengan tampilan pastel claymorphism, light/dark mode, serta bahasa Indonesia dan English.
 
 ## Fitur Saat Ini
 
 - Registrasi dan login (username unik, password di-hash)
-- Target per tahun (tab tahun) dan filter kategori
-- Micro-steps yang bisa dicentang
-- Penyelesaian target dengan What You Learn dan foto opsional
+- Main Quest per tahun dan filter kategori
+- Side Quest sebagai langkah kecil di dalam Main Quest
+- XP dan level personal dengan gelar sesuai level
+- Streak quest dan streak login dengan hadiah harian, milestone, dan satu hari aman per minggu
+- Fokus Hari Ini untuk maksimal lima Side Quest, dengan bonus saat semua fokus selesai
+- Achievement satu kali dengan hadiah XP
+- Penyelesaian quest dengan What You Learn dan foto opsional
+- Bonus XP untuk Main Quest; maksimal 10 Side Quest dan batas 50 XP harian untuk Side Quest yang dibuat lalu langsung diselesaikan
+- XP co-op untuk Side Quest dan kontributor Main Quest
+- Papan bersama, undangan, activity feed, notifikasi, dan reaksi tepuk tangan
 - Light/Dark mode dan bahasa ID/EN
 
-Belum tersedia: fitur co-op (undangan, papan bersama, lonceng notifikasi, activity log).
 
 ## Tech Stack
 
@@ -25,9 +31,11 @@ Belum tersedia: fitur co-op (undangan, papan bersama, lonceng notifikasi, activi
 
 ### 1. Siapkan Supabase
 1. Buat project di https://supabase.com
-2. Buka SQL Editor, lalu jalankan seluruh isi `schema.sql`.
+2. Buka SQL Editor dan jalankan berurutan: `schema.sql`, `schema_coop.sql`, lalu `schema_rpg.sql`.
 3. Buka Storage, buat bucket baru bernama `listwedo-photos`, dan set sebagai Public.
 4. Buka Project Settings > API, salin Project URL dan service_role key.
+
+Untuk database yang sudah berisi data, jalankan `schema_rpg.sql` satu kali setelah tabel dari `schema.sql` dan `schema_coop.sql` tersedia. Migrasi ini menambah kolom XP dan log tanpa menghapus bucket list lama.
 
 ### 2. Siapkan file konfigurasi
 1. Salin `.envsample` menjadi `.env`.

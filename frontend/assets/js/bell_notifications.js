@@ -14,8 +14,12 @@ function renderBellNotifications(box, st){
   var txt = bellBadgeText(st.count);
   if (txt) b.appendChild(h('span', 'badge-dot', txt));
   b.onclick = function () {
-    st.open = !st.open; renderBellNotifications(box, st);
-    if (st.open && st.count > 0) api('notifications.php', {method: 'POST', headers: J, body: '{}'}).then(function () { st.count = 0; renderBellNotifications(box, st); });
+    st.open = !st.open;
+    var visibleButton = renderBellNotifications(box, st);
+    if (st.open && st.count > 0) withBusy(visibleButton, api('notifications.php', {method: 'POST', headers: J, body: '{}'}).then(function () {
+      st.count = 0;
+      renderBellNotifications(box, st);
+    }));
   };
   box.appendChild(b);
   if (st.open) {
@@ -25,6 +29,7 @@ function renderBellNotifications(box, st){
     st.items.forEach(function (n) { dr.appendChild(h('p', n.is_read ? 'notif-item' : 'notif-item unread', notifText(n))); });
     box.appendChild(dr);
   }
+  return b;
 }
 function pollBell(){
   if (typeof document !== 'undefined' && document.hidden) return;
